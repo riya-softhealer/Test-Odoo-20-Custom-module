@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_sale_order_reject_wizard_user,Sale Order Reject Wizard User,sale.order.reject.wizard,base.group_user,crud,

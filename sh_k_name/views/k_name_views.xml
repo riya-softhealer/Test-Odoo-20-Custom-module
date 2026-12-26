@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="k_name_view_list" model="ir.ui.view">
+        <field name="name">k.name.view.list</field>
+        <field name="model">k.name</field>
+        <field name="arch" type="xml">
+            <list string="K-name">
+                <field name="sh_reference"/>
+                <field name="sh_partner_id"/>
+                <field name="sh_name"/>
+                <field name="sh_email"/>
+                <field name="sh_phone"/>
+                <field name="sh_city"/>
+                <field name="sh_hour"/>
+                <field name="sh_minute"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="k_name_view_form" model="ir.ui.view">
+        <field name="name">k.name.view.form</field>
+        <field name="model">k.name</field>
+        <field name="arch" type="xml">
+            <form string="K-name">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="sh_reference" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sh_partner_id"/>
+                            <field name="sh_name"/>
+                            <field name="sh_email"/>
+                            <field name="sh_phone"/>
+                            <field name="sh_website" widget="url"/>
+                            <field name="sh_category_id" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="sh_street"/>
+                            <field name="sh_city"/>
+                            <field name="sh_state_id"/>
+                            <field name="sh_zip"/>
+                            <field name="sh_country_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="sh_hour"/>
+                            <field name="sh_minute"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="sh_notes"/>
+                        </page>
+                        <page string="Document">
+                            <group>
+                                <field name="sh_data" filename="sh_file_name"/>
+                                <field name="sh_file_size" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="k_name_view_pivot" model="ir.ui.view">
+        <field name="name">k.name.view.pivot</field>
+        <field name="model">k.name</field>
+        <field name="arch" type="xml">
+            <pivot string="K-name Day-wise Report">
+                <field name="create_date" interval="day" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="k_name_view_graph" model="ir.ui.view">
+        <field name="name">k.name.view.graph</field>
+        <field name="model">k.name</field>
+        <field name="arch" type="xml">
+            <graph string="K-name Day-wise Report" type="bar">
+                <field name="create_date" interval="day"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="k_name_report_action" model="ir.actions.act_window">
+        <field name="name">Reporting</field>
+        <field name="res_model">k.name</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <record id="res_partner_k_name_pivot" model="ir.ui.view">
+        <field name="name">res.partner.k.name.pivot</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <pivot string="Contacts K-name Status">
+                <field name="sh_has_k_name" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="res_partner_k_name_graph" model="ir.ui.view">
+        <field name="name">res.partner.k.name.graph</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <graph string="Contacts K-name Status" type="bar">
+                <field name="sh_has_k_name"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="res_partner_k_name_search" model="ir.ui.view">
+        <field name="name">res.partner.k.name.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Contacts K-name Status">
+                <field name="name"/>
+                <filter string="Has K-name" name="with_k_name" domain="[('sh_has_k_name', '=', True)]"/>
+                <filter string="Without K-name" name="without_k_name" domain="[('sh_has_k_name', '=', False)]"/>
+                <group>
+                    <filter string="Has K-name" name="group_has_k_name" context="{'group_by': 'sh_has_k_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="k_name_partner_report_action" model="ir.actions.act_window">
+        <field name="name">Contacts K-name Status</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="res_partner_k_name_search"/>
+        <field name="context">{'search_default_group_has_k_name': 1}</field>
+    </record>
+
+    <record id="view_partner_form_nickname" model="ir.ui.view">
+        <field name="name">res.partner.form.nickname</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='function']" position="before">
+                <field name="sh_nickname"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="k_name_action" model="ir.actions.act_window">
+        <field name="name">K-name</field>
+        <field name="res_model">k.name</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="k_name_menu_root"
+              name="K-name"
+              sequence="10"/>
+
+    <menuitem id="k_name_menu_records"
+              name="K-name"
+              parent="k_name_menu_root"
+              action="k_name_action"
+              sequence="10"/>
+
+    <menuitem id="k_name_menu_reporting"
+              name="Reporting"
+              parent="k_name_menu_root"
+              sequence="20"/>
+
+    <menuitem id="k_name_menu_reporting_daywise"
+              name="Day-wise K-names"
+              parent="k_name_menu_reporting"
+              action="k_name_report_action"
+              sequence="10"/>
+
+    <menuitem id="k_name_menu_reporting_contacts"
+              name="Contacts K-name Status"
+              parent="k_name_menu_reporting"
+              action="k_name_partner_report_action"
+              sequence="20"/>
+    <record id="base.menu_management" model="ir.ui.menu">
+        <field name="web_icon">base,static/description/modules.png</field>
+    </record>
+
+    <record id="base.menu_administration" model="ir.ui.menu">
+        <field name="web_icon">base,static/description/settings.png</field>
+    </record>
+</odoo>

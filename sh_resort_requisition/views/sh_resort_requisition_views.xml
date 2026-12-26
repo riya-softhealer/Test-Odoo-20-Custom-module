@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sh_resort_requisition_view_list" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.view.list</field>
+        <field name="model">sh.resort.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Resort Purchase Requisitions">
+                <field name="sh_name"/>
+                <field name="sh_resort_id"/>
+                <field name="sh_requested_by_id"/>
+                <field name="sh_date"/>
+                <field name="sh_state" widget="badge"
+                       decoration-muted="sh_state == 'draft'"
+                       decoration-warning="sh_state == 'awaiting_director'"
+                       decoration-primary="sh_state == 'submitted'"
+                       decoration-info="sh_state in ('quotation_sent', 'po_received')"
+                       decoration-success="sh_state in ('confirmed', 'delivered', 'invoiced', 'closed')"
+                       decoration-danger="sh_state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sh_resort_requisition_view_form" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.view.form</field>
+        <field name="model">sh.resort.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Resort Purchase Requisition">
+                <header>
+                    <button name="action_submit"
+                            string="Submit for Approval"
+                            type="object"
+                            class="btn-primary"
+                            invisible="sh_state != 'draft'"/>
+                    <button name="action_director_approve"
+                            string="Approve Request"
+                            type="object"
+                            class="btn-success"
+                            invisible="sh_state != 'awaiting_director'"/>
+                    <button name="action_director_reject"
+                            string="Reject Request"
+                            type="object"
+                            class="btn-danger"
+                            invisible="sh_state != 'awaiting_director'"/>
+                    <button name="action_create_quotation"
+                            string="Create Quotation"
+                            type="object"
+                            class="btn-primary"
+                            groups="sh_resort_requisition.group_hos_sales"
+                            invisible="sh_state != 'submitted' or sh_sale_order_id"/>
+                    <button name="action_publish_quotation"
+                            string="Publish Quotation"
+                            type="object"
+                            class="btn-primary"
+                            groups="sh_resort_requisition.group_hos_sales"
+                            invisible="sh_state != 'submitted' or not sh_sale_order_id"/>
+                    <button name="action_accept_quotation"
+                            string="Accept Quotation &amp; Submit PO"
+                            type="object"
+                            class="btn-success"
+                            invisible="sh_state != 'quotation_sent'"/>
+                    <button name="action_approve_credit"
+                            string="Approve Credit"
+                            type="object"
+                            class="btn-warning"
+                            groups="sh_resort_requisition.group_hos_finance"
+                            invisible="sh_credit_approved or sh_state not in ('po_received', 'quotation_sent')"/>
+                    <field name="sh_state" widget="statusbar" statusbar_visible="draft,awaiting_director,submitted,quotation_sent,po_received,confirmed,delivered,invoiced,closed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         groups="sh_resort_requisition.group_hos_sales,sh_resort_requisition.group_hos_finance"
+                         invisible="not sh_credit_pending_warning">
+                        <strong>Credit Release Warning:</strong> This order was released on credit and payment is still pending.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-usd"
+                                invisible="not sh_sale_order_id">
+                            <span>Sales Order</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="sh_name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sh_resort_id" readonly="sh_state != 'draft'"/>
+                            <field name="sh_partner_id"/>
+                            <field name="sh_company_id"/>
+                        </group>
+                        <group>
+                            <field name="sh_requested_by_id"/>
+                            <field name="sh_date" readonly="sh_state != 'draft'"/>
+                            <field name="sh_sale_order_id" readonly="1" invisible="not sh_sale_order_id"/>
+                            <field name="sh_advance_percent" groups="sh_resort_requisition.group_hos_sales,sh_resort_requisition.group_hos_finance"/>
+                            <field name="sh_required_advance" readonly="1" groups="sh_resort_requisition.group_hos_sales,sh_resort_requisition.group_hos_finance"/>
+                            <field name="sh_eta_date" invisible="not sh_sale_order_id" groups="sh_resort_requisition.group_hos_sales,sh_resort_requisition.group_hos_finance"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Requisition Lines">
+                            <field name="sh_line_ids" readonly="sh_state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sh_allowed_product_ids" column_invisible="1"/>
+                                    <field name="sh_image" widget="image" options="{'size': [40, 40]}" readonly="1"/>
+                                    <field name="sh_product_id"/>
+                                    <field name="sh_description"/>
+                                    <field name="sh_uom_id"/>
+                                    <field name="sh_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Resort PO &amp; Notes">
+                            <group>
+                                <field name="sh_resort_po_ref"/>
+                                <field name="sh_resort_po_pdf" filename="sh_resort_po_filename" class="fw-bold text-dark"/>
+                                <field name="sh_note_to_resort"/>
+                            </group>
+                        </page>
+                        <page string="Payments">
+                            <group>
+                                <group>
+                                    <field name="sh_order_total"/>
+                                    <field name="sh_validated_paid"/>
+                                    <field name="sh_paid_percent"/>
+                                    <field name="sh_balance"/>
+                                </group>
+                                <group groups="sh_resort_requisition.group_hos_sales,sh_resort_requisition.group_hos_finance">
+                                    <field name="sh_credit_approved"/>
+                                    <field name="sh_credit_approved_by_id"/>
+                                    <field name="sh_credit_approved_date"/>
+                                </group>
+                            </group>
+                            <field name="sh_payment_ids">
+                                <list editable="bottom">
+                                    <field name="sh_currency_id" column_invisible="1"/>
+                                    <field name="sh_payment_mode"/>
+                                    <field name="sh_amount"/>
+                                    <field name="sh_date"/>
+                                    <field name="sh_reference"/>
+                                    <field name="sh_state" widget="badge"
+                       decoration-muted="sh_state == 'draft'"
+                       decoration-warning="sh_state == 'awaiting_director'"
+                       decoration-primary="sh_state == 'submitted'"
+                       decoration-info="sh_state in ('quotation_sent', 'po_received')"
+                       decoration-success="sh_state in ('confirmed', 'delivered', 'invoiced', 'closed')"
+                       decoration-danger="sh_state == 'rejected'"/>
+                                    <field name="sh_validated_by_id"/>
+                                    <field name="sh_validated_date"/>
+                                    <button name="action_validate" string="Validate" type="object" class="btn-success" groups="sh_resort_requisition.group_hos_finance" invisible="sh_state != 'draft'"/>
+                                    <button name="action_reject" string="Reject" type="object" class="btn-danger" groups="sh_resort_requisition.group_hos_finance" invisible="sh_state != 'draft'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sh_resort_requisition_line_view_pivot" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.line.view.pivot</field>
+        <field name="model">sh.resort.requisition.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Product-wise Resort Orders">
+                <field name="sh_product_id" type="row"/>
+                <field name="sh_resort_id" type="col"/>
+                <field name="sh_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="sh_resort_requisition_line_view_graph" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.line.view.graph</field>
+        <field name="model">sh.resort.requisition.line</field>
+        <field name="arch" type="xml">
+            <graph string="Product-wise Resort Orders" type="bar">
+                <field name="sh_product_id"/>
+                <field name="sh_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="sh_resort_requisition_line_view_list" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.line.view.list</field>
+        <field name="model">sh.resort.requisition.line</field>
+        <field name="arch" type="xml">
+            <list string="Product-wise Resort Orders">
+                <field name="sh_date"/>
+                <field name="sh_resort_id"/>
+                <field name="sh_requested_by_id"/>
+                <field name="sh_product_id"/>
+                <field name="sh_qty"/>
+                <field name="sh_uom_id"/>
+                <field name="sh_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sh_resort_requisition_line_view_search" model="ir.ui.view">
+        <field name="name">sh.resort.requisition.line.view.search</field>
+        <field name="model">sh.resort.requisition.line</field>
+        <field name="arch" type="xml">
+            <search string="Product-wise Resort Orders">
+                <field name="sh_product_id"/>
+                <field name="sh_resort_id"/>
+                <field name="sh_requested_by_id"/>
+                <group>
+                    <filter string="Product" name="group_product" context="{'group_by': 'sh_product_id'}"/>
+                    <filter string="Resort" name="group_resort" context="{'group_by': 'sh_resort_id'}"/>
+                    <filter string="Ordered By" name="group_user" context="{'group_by': 'sh_requested_by_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'sh_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="sh_resort_eta_report_view_list" model="ir.ui.view">
+        <field name="name">sh.resort.eta.report.view.list</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <list string="ETA Report" create="0" edit="0" delete="0">
+                <field name="order_id" string="Sale Order"/>
+                <field name="sh_order_date"/>
+                <field name="sh_resort_id"/>
+                <field name="sh_requisition_id"/>
+                <field name="sh_resort_po_ref"/>
+                <field name="sh_advance_paid"/>
+                <field name="product_id" string="Name of Product"/>
+                <field name="product_uom_qty" string="Order Qty"/>
+                <field name="qty_delivered" string="Delivered Qty"/>
+                <field name="sh_balance_qty"/>
+                <field name="price_unit" string="Price"/>
+                <field name="price_subtotal" string="Amount"/>
+                <field name="sh_delivery_names"/>
+                <field name="sh_delivery_date"/>
+                <field name="sh_invoice_names"/>
+                <field name="sh_invoice_date"/>
+                <field name="sh_eta_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sh_resort_eta_report_action" model="ir.actions.act_window">
+        <field name="name">ETA Report</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="view_id" ref="sh_resort_eta_report_view_list"/>
+        <field name="domain">[('order_id.sh_requisition_id', '!=', False), ('display_type', '=', False)]</field>
+    </record>
+
+    <record id="sh_resort_requisition_line_report_action" model="ir.actions.act_window">
+        <field name="name">Product-wise Orders</field>
+        <field name="res_model">sh.resort.requisition.line</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <record id="sh_resort_requisition_action" model="ir.actions.act_window">
+        <field name="name">Requests</field>
+        <field name="res_model">sh.resort.requisition</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_resort_requests_root"
+              name="Resort Requests"
+              sequence="25"/>
+
+    <menuitem id="menu_resort_requests_list"
+              name="Requests"
+              parent="menu_resort_requests_root"
+              action="sh_resort_requisition_action"
+              sequence="10"/>
+
+    <menuitem id="menu_resort_requests_reporting"
+              name="Reporting"
+              parent="menu_resort_requests_root"
+              sequence="50"/>
+
+    <menuitem id="menu_resort_requests_product_report"
+              name="Product-wise Orders"
+              parent="menu_resort_requests_reporting"
+              action="sh_resort_requisition_line_report_action"
+              sequence="10"/>
+
+    <menuitem id="menu_resort_requests_eta_report"
+              name="ETA Report"
+              parent="menu_resort_requests_reporting"
+              action="sh_resort_eta_report_action"
+              sequence="20"/>
+
+    <menuitem id="menu_resort_requests_config"
+              name="Configuration"
+              parent="menu_resort_requests_root"
+              sequence="90"/>
+
+    <menuitem id="menu_resort_requests_resorts"
+              name="Resorts"
+              parent="menu_resort_requests_config"
+              action="sh_resort_config_action"
+              sequence="10"/>
+</odoo>

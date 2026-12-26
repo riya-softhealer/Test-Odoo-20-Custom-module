@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_resort_purchase_manager" model="res.groups">
+        <field name="name">Resort Purchase Manager</field>
+    </record>
+
+    <record id="group_resort_director" model="res.groups">
+        <field name="name">Resort Director of Finance</field>
+        <field name="implied_ids" eval="[(4, ref('group_resort_purchase_manager'))]"/>
+    </record>
+
+    <record id="group_hos_sales" model="res.groups">
+        <field name="name">HOS Resort Sales</field>
+    </record>
+
+    <record id="group_hos_finance" model="res.groups">
+        <field name="name">HOS Resort Finance</field>
+    </record>
+</odoo>

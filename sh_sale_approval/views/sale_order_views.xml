@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_sale_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.sale.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_confirm'][1]" position="after">
+                <button name="action_approve"
+                        string="Approve"
+                        type="object"
+                        class="btn-success"
+                        invisible="state != 'waiting_approval' or not sh_is_so_approver"/>
+                <button name="action_reject"
+                        string="Reject"
+                        type="object"
+                        class="btn-danger"
+                        invisible="state != 'waiting_approval' or not sh_is_so_approver"/>
+            </xpath>
+            <xpath expr="//page[@name='other_information']/group" position="inside">
+                <group string="Approval" name="sale_approval_info" invisible="not sh_rejection_reason">
+                    <field name="sh_rejection_reason"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

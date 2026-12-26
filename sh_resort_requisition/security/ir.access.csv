@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_sh_resort_config_hos_sales,Resort Config HOS Sales,sh.resort.config,sh_resort_requisition.group_hos_sales,crud,
+access_sh_resort_config_hos_finance,Resort Config HOS Finance,sh.resort.config,sh_resort_requisition.group_hos_finance,r,
+access_sh_resort_config_resort_mgr,Resort Config Resort Manager,sh.resort.config,sh_resort_requisition.group_resort_purchase_manager,r,
+access_sh_resort_req_resort_mgr,Resort Requisition Resort Manager,sh.resort.requisition,sh_resort_requisition.group_resort_purchase_manager,cru,"['|', ('sh_resort_id.sh_manager_user_id', '=', user.id), ('sh_resort_id.sh_director_user_id', '=', user.id)]"
+access_sh_resort_req_hos_sales,Resort Requisition HOS Sales,sh.resort.requisition,sh_resort_requisition.group_hos_sales,crud,
+access_sh_resort_req_hos_finance,Resort Requisition HOS Finance,sh.resort.requisition,sh_resort_requisition.group_hos_finance,crud,
+access_sh_resort_req_line_resort_mgr,Resort Requisition Line Resort Manager,sh.resort.requisition.line,sh_resort_requisition.group_resort_purchase_manager,crud,
+access_sh_resort_req_line_hos_sales,Resort Requisition Line HOS Sales,sh.resort.requisition.line,sh_resort_requisition.group_hos_sales,crud,
+access_sh_resort_req_line_hos_finance,Resort Requisition Line HOS Finance,sh.resort.requisition.line,sh_resort_requisition.group_hos_finance,crud,
+access_sh_resort_payment_resort_mgr,Resort Payment Resort Manager,sh.resort.payment,sh_resort_requisition.group_resort_purchase_manager,cru,
+access_sh_resort_payment_hos_sales,Resort Payment HOS Sales,sh.resort.payment,sh_resort_requisition.group_hos_sales,r,
+access_sh_resort_payment_hos_finance,Resort Payment HOS Finance,sh.resort.payment,sh_resort_requisition.group_hos_finance,crud,
